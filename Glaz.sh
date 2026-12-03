@@ -627,7 +627,8 @@ function ip_input() {
             fi
             echo -e "${neon_green}✔ IP detected: ${neon_pink}${ip}${nc}"
             break
-        elif [[ "$input_ip" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]]; then
+        # Validate standard IPv4 format and ensure all four octets are <= 255
+        elif [[ "$input_ip" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]] && awk -F. '{exit !($1<=255 && $2<=255 && $3<=255 && $4<=255)}' <<< "$input_ip"; then
             ip="$input_ip"
             echo -e "${neon_green}✔ You entered: ${neon_pink}${ip}${nc}"
             break
@@ -1538,9 +1539,10 @@ function scan_core() {
                 [[ "$os_detection" == "ON" ]]      && nmap_args+=(-O)
                 [[ -n "$custom_ports" ]]           && nmap_args+=(-p "$custom_ports")
 
+                # Map each preset to its matching Nmap timing template (-T0 through -T5)
                 case "$scan_aggressiveness" in
-                    "Ghost")      nmap_args+=(-T1) ;;
-                    "Sneaky")     nmap_args+=(-T2) ;;
+                    "Ghost")      nmap_args+=(-T0) ;;
+                    "Sneaky")     nmap_args+=(-T1) ;;
                     "Polite")     nmap_args+=(-T2) ;;
                     "Normal")     nmap_args+=(-T3) ;;
                     "Aggressive") nmap_args+=(-T4) ;;
@@ -1628,9 +1630,11 @@ function scan_core() {
                 done < "${output_base}/vuln_mapping/services.versions.log"
                   echo -e "${neon_cyan}»» ${neon_pink}Results saved in: ${neon_green}${output_base}/vuln_mapping/Vulnerabilities.log${nc}"
 
-                  if grep -q "exploits/" "${output_base}/vuln_mapping/Vulnerabilities.log" 2>/dev/null; then
+                  # Count real Searchsploit result rows (right-hand column contains relative path with '/')
+                  vuln_hits=$(sed 's/\x1b\[[0-9;]*m//g' "${output_base}/vuln_mapping/Vulnerabilities.log" 2>/dev/null | grep -cE '\|[^|]*/[0-9A-Za-z_.-]+' || true)
+                  if [[ "${vuln_hits:-0}" -gt 0 ]]; then
                   echo -e "${neon_yellow}[i] Possible vulnerabilities found:${nc}"
-                  echo -e "${neon_green}$(grep -c "exploits/" "${output_base}/vuln_mapping/Vulnerabilities.log")${nc}"
+                  echo -e "${neon_green}${vuln_hits}${nc}"
                   else
                     echo -e "${neon_yellow}[!] No vulnerabilities found for the scanned services.${nc}"
                  fi
@@ -1648,14 +1652,16 @@ function scan_core() {
                 # BRute force section
                 if [[ "$brute_force" == "ON" ]]; then
 
-                 # Store unique (IP, service) targets so SMB 139+445 does not run twice
+                 # Deduplicate (IP, service) targets and prefer SMB 445 over NetBIOS 139 when both are open
                  services=$(awk '
                  /^Nmap scan report for/ { ip=$NF; gsub(/[()]/, "", ip) }
                  /^[0-9]+\/(tcp|udp)/ && $2 == "open" && $3 ~ /^(ssh|ftp|smb|microsoft-ds|netbios-ssn|telnet|smtp)$/ {
-                 svc=$3; if (svc == "microsoft-ds" || svc == "netbios-ssn") svc="smb";
-                 key=ip SUBSEP svc;
-                 if (!seen[key]++) print ip, $1, svc
+                     svc=$3; if (svc == "microsoft-ds" || svc == "netbios-ssn") svc="smb";
+                     key=ip SUBSEP svc;
+                     if (!seen[key]++) { order[++n]=key; host[key]=ip; port[key]=$1; name[key]=svc }
+                     else if (svc == "smb" && $1 ~ /^445\//) { port[key]=$1 }
                  }
+                 END { for (i=1; i<=n; i++) { k=order[i]; print host[k], port[k], name[k] } }
                  ' "$normal_output")
 
                  # Only show "no services" notice without breaking out before ZIP creation
@@ -2195,7 +2201,8 @@ function scan_core() {
                     local zip_file_name="scan_results.zip"
                     local zip_file_path="${output_base}/${zip_file_name}"
                     
-                    if (cd "$output_base" && zip -r -q "$zip_file_name" ./*); then
+                    # Include hidden .DATA marker so extracted archives work with Search Previous Scans
+                    if (cd "$output_base" && zip -r -q "$zip_file_name" . -x "$zip_file_name"); then
                         echo
                         echo -e "${neon_green}✔ Scan results successfully compressed to: ${neon_pink}${zip_file_path}${nc}"
                     else

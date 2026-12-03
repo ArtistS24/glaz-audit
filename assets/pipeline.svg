@@ -27,7 +27,7 @@
       <text x="14" y="54" fill="#f0f6fc" font-weight="700">root_check + tool_check</text>
       <text x="14" y="73" fill="#8b949e">• Verifies id -u == 0</text>
       <text x="14" y="91" fill="#8b949e">• Installs missing apt pkgs</text>
-      <text x="14" y="109" fill="#8b949e">• 11 Braille neon banners</text>
+      <text x="14" y="109" fill="#8b949e">• 13 Braille neon banners</text>
       <line x1="14" y1="121" x2="212" y2="121" stroke="#1b2330" />
       <text x="14" y="141" fill="#d4a359" font-weight="700">ip_input + ipcalc HUD</text>
       <text x="14" y="160" fill="#8b949e">• Auto-detects eth0 &amp; CIDR</text>

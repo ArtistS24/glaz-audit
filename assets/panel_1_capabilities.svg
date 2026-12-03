@@ -8,7 +8,7 @@
     <text x="18" y="25" font-family="Georgia, 'Times New Roman', serif" font-size="14.2" font-weight="700" fill="#f4efe6" letter-spacing="0.8">Self-Healing Bootstrap &amp; Braille Art</text>
     <text x="468" y="24" text-anchor="end" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="10.5" fill="#d4a359">tool_check · ascii_art</text>
     <text x="18" y="48" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.8" fill="#9da9bb">Verifies root privileges and auto-installs missing dependencies via apt-get.</text>
-    <text x="18" y="67" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.8" fill="#9da9bb">Renders an 11-piece Braille/block art collection in 30 randomized 256-color</text>
+    <text x="18" y="67" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.8" fill="#9da9bb">Renders a 13-piece Braille/block art collection in 30 randomized 256-color</text>
     <text x="18" y="86" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="10.2" fill="#7ee787">neon palettes when terminal dimensions satisfy tput cols ≥ 70 &amp; lines ≥ 20.</text>
   </g>
 
